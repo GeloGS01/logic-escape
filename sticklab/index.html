@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stick Lab</title>
+<style>
+  :root {
+    --navy: #0B1D2E; --ink: #0F172A; --card: #EEF2F7; --line: #CBD5E1; --muted: #64748B;
+    --amber: #F59E0B; --amber-soft: #FEF3C7; --green: #22C55E; --green-dark: #15803D; --green-soft: #DCFCE7;
+    --red: #DC2626; --red-soft: #FEE2E2; --white: #FFFFFF; --violet: #7C3AED;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--white); color: var(--ink); font: 18px/1.4 -apple-system, "Segoe UI", Calibri, Arial, sans-serif; }
+  .school { background: var(--white); border-bottom: 1px solid var(--line); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .school img { height: 64px; width: auto; display: block; }
+  .school .acs { max-width: 70%; object-fit: contain; }
+  header { background: var(--navy); color: var(--white); padding: 16px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 28px; }
+  header .kicker { color: var(--amber); font-weight: 700; font-size: 15px; }
+  header .credit { color: #94A3B8; font-size: 14px; margin-top: 2px; }
+  header .credit b { color: #CBD5E1; font-weight: 600; }
+  header .score { margin-left: auto; text-align: right; }
+  header .score b { font: 800 30px "Courier New", monospace; color: var(--amber); display: block; }
+  header .score span { color: #94A3B8; font-size: 14px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px 16px 32px; }
+  .dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .dots span { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 17px; border: 2px solid var(--line); background: var(--card); color: #94A3B8; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .dots span.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+  .dots span.here { background: var(--ink); border-color: var(--ink); color: var(--white); }
+  .panel { background: var(--amber-soft); border-radius: 14px; padding: 14px 20px; }
+  .panel h2 { margin: 0 0 4px; font-size: 25px; }
+  .panel .how { color: #92400E; font-weight: 600; }
+  .lab { display: grid; grid-template-columns: 1fr 260px; gap: 18px; margin-top: 14px; align-items: start; }
+  .bench { background: var(--card); border-radius: 14px; padding: 12px; text-align: center; }
+  .bench svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+  .switches { display: flex; gap: 14px; justify-content: center; margin-top: 8px; }
+  .sw { font: inherit; font-size: 22px; font-weight: 800; padding: 10px 22px; border-radius: 14px; border: 3px solid var(--line); background: var(--white); cursor: pointer; min-width: 140px; }
+  .sw.on { background: var(--green); border-color: var(--green-dark); color: var(--white); }
+  .side h3 { margin: 0 0 6px; font-size: 17px; text-align: center; }
+  table.tt { border-collapse: collapse; margin: 0 auto; font: 700 22px "Courier New", monospace; }
+  table.tt th, table.tt td { border: 2px solid var(--line); padding: 5px 18px; text-align: center; }
+  table.tt th { background: var(--ink); color: var(--white); }
+  table.tt th.out { background: var(--amber); color: var(--ink); }
+  table.tt td.out { background: var(--amber-soft); min-width: 70px; }
+  table.tt tr.now td { outline: 3px solid var(--amber); outline-offset: -3px; }
+  .tested { text-align: center; color: var(--muted); font-weight: 700; margin-top: 8px; }
+  .choices { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .choices button { min-width: 120px; font: inherit; font-size: 23px; font-weight: 800; padding: 12px 20px; border-radius: 14px; border: 3px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
+  .choices button:hover:not([disabled]) { border-color: var(--amber); background: var(--amber-soft); }
+  .choices button.right { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+  .choices button.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+  .choices button[disabled] { cursor: default; opacity: .9; }
+  .q { text-align: center; font-size: 22px; font-weight: 800; margin-top: 14px; }
+  .feedback { min-height: 56px; margin-top: 12px; font-size: 21px; font-weight: 700; text-align: center; }
+  .feedback.good { color: var(--green-dark); } .feedback.bad { color: var(--red); }
+  .feedback .why { display: block; font-weight: 500; color: var(--muted); font-size: 18px; margin-top: 4px; }
+  .actions { text-align: center; margin-top: 10px; }
+  .btn { background: var(--ink); color: var(--white); border: 0; font: inherit; font-weight: 700; padding: 12px 26px; border-radius: 10px; cursor: pointer; font-size: 20px; }
+  .btn.amber { background: var(--amber); color: var(--ink); }
+  .hidden { display: none !important; }
+  .start, .win { text-align: center; padding: 20px 10px; }
+  .start input { font-family: inherit; font-size: 32px; font-weight: 700; padding: 14px 22px; border: 3px solid var(--line); border-radius: 14px; width: 440px; max-width: 100%; text-align: center; }
+  .start input:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+  .classes { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
+  .classes button { font: inherit; font-size: 26px; font-weight: 800; padding: 12px 26px; border-radius: 12px; border: 3px solid var(--line); background: var(--white); cursor: pointer; }
+  .classes button.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .rules { display: inline-block; text-align: left; background: var(--card); border-radius: 14px; padding: 12px 24px; margin: 8px 0 12px; }
+  .win h2 { font-size: 44px; margin: 4px 0; color: var(--green-dark); }
+  .win .big { font: 800 60px "Courier New", monospace; margin: 4px 0; }
+  .win table { margin: 10px auto; border-collapse: collapse; font-size: 18px; }
+  .win td { padding: 5px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  .win td.n { text-align: right; font-weight: 800; font-family: "Courier New", monospace; }
+  footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+  footer a { color: var(--muted); }
+  @media (max-width: 820px) { .lab { grid-template-columns: 1fr; } .school img { height: 40px; } }
+  .tabs { display: flex; gap: 10px; justify-content: center; margin: 4px 0 14px; }
+  .tabs button { font: 800 18px Arial, sans-serif; padding: 10px 22px; border-radius: 12px; border: 3px solid var(--line); background: var(--white); cursor: pointer; }
+  .tabs button.on { background: var(--ink); color: var(--white); border-color: var(--ink); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px 20px; }
+  .card h2 { margin: 0 0 6px; }
+  .card p { margin: 6px 0; font-size: 19px; }
+  .row2 { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+  .row2 > div { flex: 1 1 320px; }
+  .dev svg { width: 100%; max-width: 230px; display: block; margin: 0 auto; }
+  .dev .part { cursor: pointer; }
+  .dev .part:hover rect, .dev .part:hover circle { stroke: var(--amber); stroke-width: 5; }
+  .info { background: var(--white); border: 3px solid var(--line); border-radius: 14px; padding: 12px 16px; min-height: 110px; font-size: 19px; }
+  .tag { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 800; color: #fff; margin-left: 6px; font-size: 15px; }
+  .tag.in { background: #2563EB; } .tag.out { background: #DB2777; } .tag.both { background: #7C3AED; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+  .chips button { font: 700 17px Arial, sans-serif; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--white); cursor: pointer; }
+  .chips button.seen { border-color: var(--green); background: var(--green-soft); }
+  .sim { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; align-items: center; margin: 10px 0; }
+  .sim .in { background: var(--white); border: 3px solid var(--line); border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 150px; }
+  .sim .in b { display: block; font: 800 26px "Courier New", monospace; color: var(--violet); }
+  .lamp { width: 90px; height: 90px; border-radius: 50%; background: #CBD5E1; border: 5px solid #94A3B8; display: flex; align-items: center; justify-content: center; font: 800 18px Arial; color: #475569; }
+  .lamp.on { background: #FACC15; border-color: #CA8A04; color: #713F12; box-shadow: 0 0 24px #FACC15; }
+  .rule { font: 800 21px "Courier New", monospace; color: var(--violet); text-align: center; margin: 8px 0; background: var(--white); border-radius: 12px; padding: 10px; }
+  .loop { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .loop div { background: var(--white); border: 3px solid var(--line); border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: 19px; text-align: center; min-width: 150px; }
+  .loop div.on { border-color: var(--amber); background: var(--amber-soft); }
+  input[type=range] { width: 160px; }
+  .big2 { display: flex; gap: 14px; justify-content: center; margin: 12px 0; }
+  .big2 button { font: 800 24px Arial, sans-serif; padding: 14px 34px; border-radius: 14px; border: 3px solid var(--line); background: var(--white); cursor: pointer; }
+  .big2 button.right { background: var(--green-soft); border-color: var(--green); }
+  .big2 button.wrong { background: var(--red-soft); border-color: var(--red); }
+  .item { text-align: center; font-size: 30px; font-weight: 800; margin: 10px 0 0; }
+  .item small { display: block; font-size: 17px; color: var(--muted); font-weight: 600; }
+  .prog { text-align: center; color: var(--muted); font-weight: 700; }
+  table.tt td.pick { cursor: pointer; background: var(--amber-soft); font-weight: 800; min-width: 70px; }
+  table.tt td.pick:hover { outline: 3px solid var(--amber); }
+  table.tt td.ok { background: var(--green-soft); }
+  table.tt td.bad { background: var(--red-soft); }
+  .stats { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .stats span { background: var(--card); border-radius: 10px; padding: 6px 12px; font-weight: 800; }
+  .stats span.m { background: var(--green-soft); color: var(--green-dark); }
+  .choices button { font-family: "Courier New", monospace; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="school">
+  <img class="acs" src="../assets/acs-header.png" alt="Assumption College Sriracha">
+  <img src="../assets/mlp-logo.png" alt="Modern Language Program">
+</div>
+<header>
+  <div><div class="kicker">ICT 8 / ICT 9 · Microcontrollers</div><h1>Stick Lab</h1><div class="credit">Designed by <b>Mr. Angelo de Villa</b></div></div>
+  <div class="score"><b id="scoreBox"></b><span id="bestBox"></span></div>
+</header>
+<main>
+  <div class="tabs"><button id="tabLearn" class="on">Part 1 · Learn</button><button id="tabPractice">Part 2 · Practice</button></div>
+
+  <section id="learnView">
+    <div class="dots" id="learnDots"></div>
+    <div class="card" id="learnBox"></div>
+    <div class="actions"><button id="backBtn" class="btn" style="background:#fff;color:var(--ink);border:2px solid var(--line)">← Back</button><button id="nextBtn" class="btn amber">Next →</button></div>
+  </section>
+
+  <section id="practiceView" class="hidden">
+    <div id="nickBox" class="start">
+      <p style="font-size:20px">Type your nickname so your level is saved for <b>you</b>. Sharing a laptop? Each nickname keeps its own progress.</p>
+      <p><input id="nick" maxlength="16" placeholder="Your nickname" autocomplete="off"></p>
+      <p><button id="goBtn" class="btn amber" style="font-size:22px">Start practice</button></p>
+      <p id="nickMsg" style="color:var(--red);font-weight:700;min-height:24px"></p>
+    </div>
+    <div id="playArea" class="hidden">
+    <div class="stats" id="stats"></div>
+    <div class="panel"><h2 id="pTitle"></h2><div class="how" id="pHow"></div></div>
+    <div id="pStep"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions"><button id="checkBtn" class="btn hidden">✅ Check</button><button id="newBtn" class="btn amber hidden">Next round →</button></div>
+    </div>
+  </section>
+  <footer>Your practice progress is saved on this computer. <a href="#" id="resetLink">Reset my progress</a></footer>
+</main>
+<script>
+(function () {
+  var rnd = Math.random;
+  var $ = function (id) { return document.getElementById(id); };
+  function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return String(s).replace(/[<>&"]/g, ""); }
+  function fb(ok, t, why) { $("feedback").className = "feedback " + (ok === null ? "" : ok ? "good" : "bad"); $("feedback").innerHTML = t + (why ? '<span class="why">' + why + "</span>" : ""); }
+  function tagOf(k) { return '<span class="tag ' + k + '">' + (k === "in" ? "INPUT" : k === "out" ? "OUTPUT" : "INPUT + OUTPUT") + "</span>"; }
+
+  // ---------- the two boards the class has seen ----------
+  var STICK = [
+    { id: "screen", name: "Screen", k: "out", what: "Shows pictures and text. The board sends information OUT to you." },
+    { id: "btnA", name: "Button A", k: "in", what: "The big front button. Pressed = 1, not pressed = 0." },
+    { id: "btnB", name: "Button B", k: "in", what: "The side button. Another 0 / 1 input." },
+    { id: "imu", name: "Motion sensor (IMU)", k: "in", what: "Feels tilting, shaking and turning. Gives numbers like the tilt angle." },
+    { id: "mic", name: "Microphone", k: "in", what: "Hears sound. Gives a number for how loud it is." },
+    { id: "spk", name: "Speaker", k: "out", what: "Plays beeps, music and voices." },
+    { id: "ir", name: "IR transmitter", k: "out", what: "Sends invisible infrared light, like a TV remote." },
+    { id: "chip", name: "ESP32-S3 chip", k: "both", what: "The microcontroller: the 'brain'. It reads the inputs, makes the decision (the PROCESS) and controls the outputs." }
+  ];
+  var CHAN = [
+    { name: "Touchscreen", k: "both", what: "Shows Stack-chan's face (output) AND feels your finger (input)." },
+    { name: "Camera", k: "in", what: "Sees faces and colours." },
+    { name: "Microphones", k: "in", what: "Hear your voice so Stack-chan can react." },
+    { name: "Light + distance sensor", k: "in", what: "Measures how bright it is and how close your hand is." },
+    { name: "Motion sensor (IMU)", k: "in", what: "Knows if Stack-chan is picked up or tilted." },
+    { name: "Speaker", k: "out", what: "Stack-chan talks and makes sounds." },
+    { name: "Servo motors", k: "out", what: "Turn Stack-chan's head left, right, up and down." }
+  ];
+  function stickSVG() {
+    var s = '<svg viewBox="0 0 300 420" role="img" aria-label="M5StickS3 diagram">';
+    s += '<rect x="70" y="20" width="160" height="380" rx="26" fill="#F97316" stroke="#9A3412" stroke-width="4"/>';
+    var P = {
+      screen: '<rect x="92" y="50" width="116" height="150" rx="8" fill="#0F172A" stroke="#334155" stroke-width="3"/><text x="150" y="130" fill="#FACC15" font-size="18" font-weight="800" text-anchor="middle" font-family="Arial">SCREEN</text>',
+      btnA: '<rect x="108" y="222" width="84" height="44" rx="14" fill="#FFFFFF" stroke="#334155" stroke-width="3"/><text x="150" y="250" font-size="17" font-weight="800" text-anchor="middle" font-family="Arial">A</text>',
+      btnB: '<rect x="232" y="120" width="18" height="70" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="3"/><text x="262" y="160" font-size="15" font-weight="800" font-family="Arial">B</text>',
+      imu: '<rect x="100" y="290" width="44" height="34" rx="4" fill="#334155" stroke="#0F172A" stroke-width="3"/><text x="122" y="312" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="Arial">IMU</text>',
+      mic: '<circle cx="186" cy="306" r="12" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><text x="186" y="335" font-size="11" font-weight="800" text-anchor="middle" font-family="Arial">MIC</text>',
+      spk: '<rect x="110" y="350" width="80" height="26" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><text x="150" y="368" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Arial">SPEAKER</text>',
+      ir: '<circle cx="150" cy="22" r="10" fill="#7F1D1D" stroke="#0F172A" stroke-width="3"/><text x="40" y="26" font-size="13" font-weight="800" font-family="Arial">IR →</text>',
+      chip: '<rect x="20" y="300" width="44" height="44" rx="4" fill="#475569" stroke="#0F172A" stroke-width="3"/><text x="42" y="326" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="Arial">ESP32</text><text x="42" y="360" font-size="11" font-weight="700" text-anchor="middle" font-family="Arial">(inside)</text>'
+    };
+    STICK.forEach(function (p) { s += '<g class="part" data-id="' + p.id + '">' + P[p.id] + "</g>"; });
+    return s + "</svg>";
+  }
+  // rule engine (shared by Learn step 4 and Practice level 2)
+  function gate(g, a, b) { return g === "AND" ? a & b : g === "OR" ? a | b : 0; }
+
+  // ---------- Part 1: Learn ----------
+  var step = 0, seen = {};
+  var STEPS = [
+    function (box) {
+      box.innerHTML = "<h2>1 · What is a microcontroller?</h2><p>A <b>tiny computer on one chip</b>. It is inside Stack-chan, the StickS3, washing machines, cars and toys. Every microcontroller does the same 3 things:</p>" +
+        '<div class="loop"><div>📥 INPUT<br><small>sense the world</small></div><div>🧠 PROCESS<br><small>make a decision</small></div><div>📤 OUTPUT<br><small>do something</small></div></div>' +
+        '<p>Click each part of the <b>M5StickS3</b>. Is it an input or an output?</p><div class="row2"><div class="dev">' + stickSVG() + '</div><div><div class="info" id="info">👆 Click a part of the StickS3.</div><p class="prog" id="seenP"></p></div></div>';
+      function upd() { $("seenP").textContent = Object.keys(seen).length + " of " + STICK.length + " parts found"; }
+      box.querySelectorAll(".part").forEach(function (g) { g.onclick = function () {
+        var p = STICK.filter(function (x) { return x.id === g.getAttribute("data-id"); })[0]; seen[p.id] = 1;
+        $("info").innerHTML = "<b>" + p.name + "</b>" + tagOf(p.k) + "<br>" + p.what; upd();
+      }; });
+      upd();
+    },
+    function (box) {
+      box.innerHTML = "<h2>2 · Inside Stack-chan</h2><p>Stack-chan is a robot built on an <b>M5Stack CoreS3</b>. It has many more parts. Click each one.</p><div class='chips' id='chanChips'></div><div class='info' id='info2'>👆 Click a part.</div>" +
+        "<p>The touchscreen is <b>both</b>: it shows the face (output) and feels your finger (input).</p>";
+      $("chanChips").innerHTML = CHAN.map(function (p, i) { return '<button data-i="' + i + '">' + p.name + "</button>"; }).join("");
+      $("chanChips").querySelectorAll("button").forEach(function (b) { b.onclick = function () { var p = CHAN[+b.getAttribute("data-i")]; b.classList.add("seen"); $("info2").innerHTML = "<b>" + p.name + "</b>" + tagOf(p.k) + "<br>" + p.what; }; });
+    },
+    function (box) {
+      var v = { btn: 0, tilt: 0, light: 300 };
+      box.innerHTML = "<h2>3 · Inputs give numbers</h2><p>A button is <b>digital</b>: only 0 or 1. A sensor is <b>analog</b>: it gives a number from a range. Try them:</p>" +
+        '<div class="sim"><div class="in">Button A<b id="vBtn">0</b><button class="btn" id="bBtn" style="font-size:16px;padding:6px 12px">Press</button></div>' +
+        '<div class="in">Tilt angle<b id="vTilt">0°</b><input type="range" id="rTilt" min="-90" max="90" value="0"></div>' +
+        '<div class="in">Light level<b id="vLight">300</b><input type="range" id="rLight" min="0" max="1000" value="300"></div></div>' +
+        "<p>The microcontroller reads these numbers many times every second.</p>";
+      function upd() { $("vBtn").textContent = v.btn; $("vTilt").textContent = v.tilt + "°"; $("vLight").textContent = v.light; }
+      $("bBtn").onmousedown = $("bBtn").ontouchstart = function () { v.btn = 1; upd(); };
+      $("bBtn").onmouseup = $("bBtn").onmouseleave = $("bBtn").ontouchend = function () { v.btn = 0; upd(); };
+      $("rTilt").oninput = function () { v.tilt = +this.value; upd(); };
+      $("rLight").oninput = function () { v.light = +this.value; upd(); };
+    },
+    function (box) {
+      var v = { a: 0, tilt: 0 };
+      box.innerHTML = "<h2>4 · The decision is LOGIC</h2><p>Remember logic gates? The PROCESS step is the same idea, written as a rule:</p>" +
+        '<div class="rule">IF Button A = 1 AND tilt &gt; 30° THEN beep</div>' +
+        '<div class="sim"><div class="in">Button A<b id="lA">0</b><button class="btn" id="tA" style="font-size:16px;padding:6px 12px">Toggle</button></div>' +
+        '<div class="in">Tilt angle<b id="lT">0°</b><input type="range" id="rT" min="-90" max="90" value="0"></div>' +
+        '<div style="font-size:34px">→</div><div class="lamp" id="lamp">quiet</div></div>' +
+        "<p>Make it beep. Then try: what happens if you tilt to 30° exactly? (&gt; means MORE than.)</p>";
+      function upd() { var on = v.a === 1 && v.tilt > 30; $("lA").textContent = v.a; $("lT").textContent = v.tilt + "°"; $("lamp").className = "lamp" + (on ? " on" : ""); $("lamp").textContent = on ? "BEEP!" : "quiet"; }
+      $("tA").onclick = function () { v.a = 1 - v.a; upd(); };
+      $("rT").oninput = function () { v.tilt = +this.value; upd(); };
+      upd();
+    },
+    function (box) {
+      box.innerHTML = "<h2>5 · The forever loop</h2><p>A microcontroller program never stops. It goes round and round:</p>" +
+        '<div class="loop" id="loopBox"><div>1 · READ the inputs</div><div>2 · DECIDE with the rule</div><div>3 · SET the outputs</div><div>🔁 repeat</div></div>' +
+        "<p>That is why Stack-chan reacts the moment you touch it: it checks again and again, hundreds of times a second.</p><p><b>Part 2:</b> sort inputs and outputs, then read rules like a microcontroller.</p>";
+      var i = 0; var boxes = $("loopBox").children;
+      clearInterval(window.__loopT); window.__loopT = setInterval(function () { if (!document.body.contains(boxes[0])) { clearInterval(window.__loopT); return; } for (var k = 0; k < 4; k++) boxes[k].className = k === i ? "on" : ""; i = (i + 1) % 4; }, 700);
+    }
+  ];
+  function showStep() {
+    $("learnDots").innerHTML = STEPS.map(function (s, i) { return '<span class="' + (i < step ? "done" : i === step ? "here" : "") + '">' + (i + 1) + "</span>"; }).join("");
+    STEPS[step]($("learnBox"));
+    $("backBtn").disabled = step === 0;
+    $("nextBtn").textContent = step === STEPS.length - 1 ? "Start Part 2 →" : "Next →";
+  }
+  $("backBtn").onclick = function () { if (step > 0) { step--; showStep(); } };
+  $("nextBtn").onclick = function () { if (step < STEPS.length - 1) { step++; showStep(); } else tab("practice"); };
+
+  // ---------- Part 2: Practice ----------
+  // L1 sort parts (5 per round) · L2 button rules (AND/OR/NOT) · L3 sensor rules with numbers (ICT 9)
+  var PARTS = [["Button", "in"], ["Motion sensor (IMU)", "in"], ["Microphone", "in"], ["Camera", "in"], ["Light sensor", "in"], ["Temperature sensor", "in"], ["Distance sensor", "in"], ["IR receiver", "in"], ["Keypad", "in"],
+    ["Screen", "out"], ["Speaker", "out"], ["LED", "out"], ["Buzzer", "out"], ["Servo motor", "out"], ["Vibration motor", "out"], ["IR transmitter", "out"], ["Fan motor", "out"]];
+  var DEV = ["the StickS3", "Stack-chan", "the robot", "the smart lamp"], ACT = ["beeps", "shows a smile", "turns on its LED", "plays music", "nods its head"];
+  var KEY = "stickLab.v1", NICK = "", FRESH = function () { return { level: 1, streak: 0, best: 0, points: 0, rounds: 0, mastered: false }; }, P = FRESH(), R = null;
+  function load(n) { NICK = n; P = FRESH(); try { var s = JSON.parse(localStorage.getItem(KEY + ":" + n.toLowerCase()) || "null"); if (s) P = s; } catch (e) {} }
+  function save() { if (!NICK) return; try { localStorage.setItem(KEY + ":" + NICK.toLowerCase(), JSON.stringify(P)); } catch (e) {} }
+  var NEED = 5, MASTER = 5, TOP = 3;
+
+  // level 2: two buttons, optional NOT on B
+  function rule2() { return { g: pick(["AND", "OR"]), notB: rnd() < 0.4, dev: pick(DEV), act: pick(ACT) }; }
+  function eval2(r, a, b) { return gate(r.g, a, r.notB ? 1 - b : b); }
+  function text2(r) { return "IF A = 1 " + r.g + " B = " + (r.notB ? "0" : "1"); }
+  function story2(r) { return "<b>" + r.dev[0].toUpperCase() + r.dev.slice(1) + " " + r.act + "</b> when Button A is pressed " + r.g + " Button B is " + (r.notB ? "NOT pressed" : "pressed") + "."; }
+  // level 3: two sensors with thresholds
+  var SENS = [{ n: "light", u: "", lo: 0, hi: 1000, st: 100, say: ["it is bright (light > {t})", "it is dark (light < {t})"] },
+    { n: "temp", u: "°C", lo: 15, hi: 45, st: 5, say: ["it is hot (temp > {t}°C)", "it is cool (temp < {t}°C)"] },
+    { n: "dist", u: " cm", lo: 0, hi: 100, st: 10, say: ["nothing is close (dist > {t} cm)", "a hand is close (dist < {t} cm)"] },
+    { n: "tilt", u: "°", lo: 0, hi: 90, st: 10, say: ["it is tilted a lot (tilt > {t}°)", "it is almost flat (tilt < {t}°)"] }];
+  function cond() { var s = pick(SENS), gt = rnd() < 0.5; var t = s.lo + s.st * (1 + Math.floor(rnd() * ((s.hi - s.lo) / s.st - 1))); return { s: s, gt: gt, t: t }; }
+  function test(c, v) { return c.gt ? v > c.t : v < c.t; }
+  function ctext(c) { return c.s.n + " " + (c.gt ? ">" : "<") + " " + c.t; }
+  function rule3() { var c1 = cond(), c2; do { c2 = cond(); } while (c2.s === c1.s); return { c1: c1, c2: c2, g: pick(["AND", "OR"]), dev: pick(DEV), act: pick(ACT) }; }
+  function eval3(r, v1, v2) { return gate(r.g, test(r.c1, v1) ? 1 : 0, test(r.c2, v2) ? 1 : 0); }
+  function readings(r) {   // 4 rows; include values ON the threshold (the classic > vs >= trap) and both outcomes
+    for (;;) {
+      var rows = [], vals = function (c) { return shuffle([c.t, c.t - c.s.st, c.t + c.s.st, c.s.lo, c.s.hi, c.t + 2 * c.s.st, c.t - 2 * c.s.st].filter(function (x) { return x >= c.s.lo && x <= c.s.hi; })); };
+      var a = vals(r.c1), b = vals(r.c2);
+      for (var i = 0; i < 4; i++) rows.push([a[i % a.length], b[(i * 3 + 1) % b.length]]);
+      var outs = rows.map(function (x) { return eval3(r, x[0], x[1]); }), keys = rows.map(String);
+      if (outs.indexOf(1) >= 0 && outs.indexOf(0) >= 0 && new Set(keys).size === 4) return rows;
+    }
+  }
+  function stats() {
+    $("stats").innerHTML = NICK ? "<span>👤 " + esc(NICK) + ' · <a href="#" id="switchLink">switch player</a></span><span>Level ' + P.level + " / " + TOP + "</span><span>Streak " + P.streak + "</span><span>Best " + P.best + "</span>" + (P.mastered ? '<span class="m">🏅 Mastered</span>' : "") : "";
+    $("scoreBox").textContent = NICK ? P.points + " pts" : ""; $("bestBox").textContent = NICK ? "Level " + P.level : "";
+  }
+  function finish(perfect, right, total) {
+    R.done = true; $("checkBtn").classList.add("hidden");
+    P.points += right; P.rounds++; P.streak = perfect ? P.streak + 1 : 0; P.best = Math.max(P.best, P.streak);
+    var msg = perfect ? "✔ Perfect round! +" + right : "✘ " + right + " of " + total + " right. The streak starts again.", why = "";
+    if (perfect && P.level < TOP && P.streak >= NEED) { P.level++; P.streak = 0; why = "🎉 LEVEL UP! Level " + P.level + (P.level === 2 ? ": button rules with AND, OR and NOT." : ": sensor rules with numbers (> and <)."); }
+    else if (perfect && P.level === TOP && P.streak >= MASTER && !P.mastered) { P.mastered = true; why = "🏅 MASTERED! " + MASTER + " perfect level-3 rounds in a row."; }
+    else if (perfect) why = P.level < TOP ? (NEED - P.streak) + " more perfect in a row to level up." : P.mastered ? "" : (MASTER - P.streak) + " more perfect in a row to master it.";
+    fb(perfect, msg, why); save(); stats(); $("newBtn").classList.remove("hidden");
+  }
+  function onOffTable(head, rows, ans, marks) {
+    var h = '<table class="tt" style="margin:10px auto"><tr>' + head.map(function (x, k) { return "<th" + (k === head.length - 1 ? ' class="out"' : "") + ">" + x + "</th>"; }).join("") + "</tr>";
+    rows.forEach(function (r, i) { var v = ans[i]; h += "<tr><td>" + r.join("</td><td>") + '</td><td class="' + (marks ? (marks[i] ? "ok" : "bad") : "pick") + '" data-i="' + i + '">' + (v === null ? "?" : v ? "ON" : "OFF") + "</td></tr>"; });
+    return h + "</table>";
+  }
+  function round() {
+    fb(null, "", ""); $("newBtn").classList.add("hidden"); $("checkBtn").classList.add("hidden");
+    if (P.level === 1) {
+      var items = shuffle(PARTS).slice(0, 5); R = { items: items, i: 0, right: 0, done: false };
+      $("pTitle").textContent = "Level 1 · Input or output?"; $("pHow").textContent = "Sort 5 parts. Get all 5 right for a perfect round.";
+      var show = function () {
+        var it = R.items[R.i];
+        $("pStep").innerHTML = '<p class="prog">Part ' + (R.i + 1) + " of 5</p><div class='item'>" + it[0] + "<small>Does it sense the world, or do something?</small></div>" +
+          '<div class="big2"><button data-k="in">📥 Input</button><button data-k="out">📤 Output</button></div>';
+        $("pStep").querySelectorAll(".big2 button").forEach(function (b) { b.onclick = function () {
+          var ok = b.getAttribute("data-k") === it[1]; if (ok) R.right++;
+          $("pStep").querySelectorAll(".big2 button").forEach(function (x) { x.disabled = true; x.classList.add(x.getAttribute("data-k") === it[1] ? "right" : x === b ? "wrong" : "z"); });
+          fb(ok, ok ? "✔ Yes!" : "✘ It is an " + (it[1] === "in" ? "INPUT" : "OUTPUT") + ".", "");
+          setTimeout(function () { R.i++; if (R.i < 5) { fb(null, "", ""); show(); } else finish(R.right === 5, R.right, 5); }, ok ? 700 : 1600);
+        }; });
+      };
+      show(); return;
+    }
+    var lv2 = P.level === 2, r = lv2 ? rule2() : rule3();
+    var rows = lv2 ? [[0, 0], [0, 1], [1, 0], [1, 1]] : readings(r);
+    var correct = rows.map(function (x) { return lv2 ? eval2(r, x[0], x[1]) : eval3(r, x[0], x[1]); });
+    var head = lv2 ? ["Button A", "Button B", "Output"] : [r.c1.s.n + (r.c1.s.u ? " (" + r.c1.s.u.trim() + ")" : ""), r.c2.s.n + (r.c2.s.u ? " (" + r.c2.s.u.trim() + ")" : ""), "Output"];
+    R = { r: r, rows: rows, correct: correct, ans: rows.map(function () { return null; }), marks: null, done: false };
+    $("pTitle").textContent = lv2 ? "Level 2 · Button rules" : "Level 3 · Sensor rules";
+    $("pHow").textContent = "Read the rule like a microcontroller. Click each ? to set ON or OFF, then Check.";
+    var ruleTxt = lv2 ? text2(r) : "IF " + ctext(r.c1) + " " + r.g + " " + ctext(r.c2);
+    var story = lv2 ? story2(r) : "<b>" + r.dev[0].toUpperCase() + r.dev.slice(1) + " " + r.act + "</b> when " + r.c1.s.say[r.c1.gt ? 0 : 1].replace("{t}", r.c1.t) + " " + r.g + " " + r.c2.s.say[r.c2.gt ? 0 : 1].replace("{t}", r.c2.t) + ".";
+    function draw() {
+      $("pStep").innerHTML = "<p style='text-align:center;font-size:19px'>" + story + "</p><div class='rule'>" + ruleTxt + " THEN output ON</div>" + onOffTable(head, rows, R.ans, R.marks);
+      if (!R.done) $("pStep").querySelectorAll("td.pick").forEach(function (td) { td.onclick = function () { var i = +td.getAttribute("data-i"); R.ans[i] = R.ans[i] === 1 ? 0 : 1; draw(); }; });
+    }
+    draw(); $("checkBtn").classList.remove("hidden");
+    $("checkBtn").onclick = function () {
+      if (R.ans.some(function (v) { return v === null; })) { fb(false, "Set every row first!", "Click each ? until it shows ON or OFF."); return; }
+      R.marks = R.ans.map(function (v, i) { return v === R.correct[i]; }); R.done = true; draw();
+      var right = R.marks.filter(Boolean).length;
+      finish(right === rows.length, right, rows.length);
+      if (right < rows.length && !lv2) $("feedback").innerHTML += '<span class="why">Careful: &gt; means MORE than. A reading exactly on the number does NOT count.</span>';
+    };
+  }
+  $("newBtn").onclick = round;
+  $("resetLink").onclick = function (e) { e.preventDefault(); if (!NICK) return; if (confirm("Reset your level and streak?")) { P = FRESH(); save(); stats(); round(); } };
+  function tab(t) {
+    $("tabLearn").classList.toggle("on", t === "learn"); $("tabPractice").classList.toggle("on", t === "practice");
+    $("learnView").classList.toggle("hidden", t !== "learn"); $("practiceView").classList.toggle("hidden", t !== "practice");
+    if (t === "practice" && !NICK) { $("nickBox").classList.remove("hidden"); $("playArea").classList.add("hidden"); $("nick").focus(); }
+  }
+  $("goBtn").onclick = function () {
+    var n = $("nick").value.trim();
+    if (!n) { $("nickMsg").textContent = "Type your nickname first."; return; }
+    load(n); $("nickMsg").textContent = ""; $("nickBox").classList.add("hidden"); $("playArea").classList.remove("hidden"); stats(); round();
+    if (P.rounds) fb(null, "👋 Welcome back, " + esc(n) + "! Continuing at Level " + P.level + (P.mastered ? " (🏅 mastered)" : "") + ", streak " + P.streak + ".", "");
+  };
+  $("nick").addEventListener("keydown", function (e) { if (e.key === "Enter") $("goBtn").click(); });
+  document.addEventListener("click", function (e) { if (e.target && e.target.id === "switchLink") { e.preventDefault(); NICK = ""; R = null; P = FRESH(); $("nick").value = ""; stats(); tab("practice"); } });
+  $("tabLearn").onclick = function () { tab("learn"); };
+  $("tabPractice").onclick = function () { tab("practice"); };
+  showStep(); stats();
+  window.__STK = { eval2: eval2, eval3: eval3, rule2: rule2, rule3: rule3, readings: readings, test: test, P: function () { return P; }, R: function () { return R; }, setLevel: function (l) { P.level = l; } };
+})();
+</script>
+</body>
+</html>
