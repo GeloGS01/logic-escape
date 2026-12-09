@@ -123,6 +123,11 @@
   .sol { background: var(--card); border-radius: 12px; padding: 10px 18px; margin: 10px auto; max-width: 760px; font: 600 18px "Cambria Math", Cambria, Georgia, serif; }
   .sol h3 { font: 800 17px Arial, sans-serif; margin: 2px 0 6px; color: #B45309; }
   .sol div { margin: 4px 0; }
+  .solved { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .solved table { border-collapse: collapse; font: 700 15px Arial, sans-serif; }
+  .solved th { background: var(--ink); color: var(--white); padding: 4px 10px; }
+  .solved td { border: 1px solid var(--line); padding: 3px 10px; text-align: right; background: var(--white); }
+  .solved td:first-child { text-align: left; }
   .hint { text-align: center; color: var(--muted); font-size: 16px; }
 </style>
 </head>
@@ -290,8 +295,14 @@
     { t: "R<sub>456</sub>: V = 2 × 10 = 20 V → 20÷60 = <b>0.33</b>, 20÷30 = <b>0.67</b>, 20÷20 = <b>1 mA</b><small>0.33 + 0.67 + 1 = 2 mA ✔</small>", show: [4, 5, 6] },
     { t: "R<sub>x</sub>: V = 60 V → 60÷120 = <b>0.5</b>, 60÷60 = <b>1</b>, 60÷40 = <b>1.5 mA</b><small>0.5 + 1 + 1.5 = 3 mA ✔</small>", show: [9, 10, 11] },
     { t: "R<sub>y</sub>: V = 18 V → 18÷36 = <b>0.5</b>, 18÷18 = <b>1</b>, 18÷12 = <b>1.5 mA</b><small>adds up to 3 mA ✔</small>", show: [13, 14, 15] },
-    { t: "R<sub>z</sub>: V = 24 V → 24÷72 = <b>0.33</b>, 24÷36 = <b>0.67</b>, 24÷24 = <b>1</b>, 0.67, 0.33 mA<small>0.33 + 0.67 + 1 + 0.67 + 0.33 = 3 mA ✔ Every resistor is solved!</small>", show: [16, 17, 18, 19, 20] }
+    { t: "R<sub>z</sub>: V = 24 V → 24÷72 = <b>0.33</b>, 24÷36 = <b>0.67</b>, 24÷24 = <b>1</b>, 0.67, 0.33 mA<small>0.33 + 0.67 + 1 + 0.67 + 0.33 = 3 mA ✔ Every current is known. One more click for the full table.</small>", show: [16, 17, 18, 19, 20] }
   ];
+  (function () {   // last click: every resistor's R, I and V in one table
+    var ls = leaves(BIG.all), cols = [ls.slice(0, 7), ls.slice(7, 14), ls.slice(14)];
+    CURR.push({ t: "<b>Every resistor solved</b> (V = I × R for each one)" + '<div class="solved">' + cols.map(function (c) {
+      return "<table><tr><th>R</th><th>kΩ</th><th>mA</th><th>V</th></tr>" + c.map(function (l) { return "<tr><td>R<sub>" + l.n + "</sub></td><td>" + l.r + "</td><td>" + fmt(l.I) + "</td><td>" + fmt(l.V) + "</td></tr>"; }).join("") + "</table>";
+    }).join("") + "</div><small>Check: the block voltages add up to 60 + 90 + 60 + 48 + 18 + 24 + 60 = 360 V.</small>", show: [] });
+  })();
   var STEPS = [
     function (box) {
       var e = L1.mode === "S" ? S([R(L1.a), R(L1.b)]) : P([R(L1.a), R(L1.b)]); number(e); var r = req(e); solve(e, 9 / r);
