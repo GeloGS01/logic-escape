@@ -188,7 +188,7 @@
   function allIntP(e) { return e.t === "R" || (isInt(req(e)) && e.c.every(allIntP)); }
   function pathTo(e, leaf) { if (e === leaf) return [e]; if (e.t === "R") return null; for (var i = 0; i < e.c.length; i++) { var p = pathTo(e.c[i], leaf); if (p) return [e].concat(p); } return null; }
 
-  // names like the video: R23 for a group of plain resistors, then A, B, C… for bigger groups
+  // names: R23 for a group of plain resistors, then A, B, C… for bigger groups
   function nameAll(e, top) {
     var L = 0;
     (function walk(x) {
@@ -264,8 +264,8 @@
     return '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" role="img" aria-label="circuit diagram">' + o.join("") + "</svg>";
   }
 
-  // ---------- the circuit from the video (drawn straight: the loop is unfolded into one line) ----------
-  function video() {
+  // ---------- the big example circuit (21 resistors, drawn in one line) ----------
+  function bigCircuit() {
     var n23 = P([R(30), R(15)]), A = S([R(50), n23], "R<sub>A</sub>"), n456 = P([R(60), R(30), R(20)]), B = S([n456, R(20)], "R<sub>B</sub>");
     var top = P([A, B], "R<sub>top</sub>"), x = P([R(120), R(60), R(40)], "R<sub>x</sub>"), y = P([R(36), R(18), R(12)], "R<sub>y</sub>"), z = P([R(72), R(36), R(24), R(36), R(72)], "R<sub>z</sub>");
     var all = number(S([top, R(30), x, R(16), y, z, R(20)], "R<sub>eq</sub>"));
@@ -273,7 +273,7 @@
     nameAll(all); solve(all, 360 / req(all));
     return { all: all, top: top, A: A, B: B, n23: n23, n456: n456, x: x, y: y, z: z };
   }
-  var VID = video();
+  var BIG = bigCircuit();
 
   // ---------- Part 1: Learn ----------
   var step = 0, L1 = { a: 30, b: 15, mode: "S" }, L2 = { a: 60, b: 30, c: 20 }, L3 = { V: 12, R: 4 }, red = 0, cur = 0;
@@ -281,8 +281,8 @@
   function sel(id, v, pool, none) { return '<select id="' + id + '">' + (none ? '<option value="0">none</option>' : "") + pool.map(function (p) { return "<option" + (p === v ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select>"; }
   function curMap(e, set) { var m = {}; leaves(e).forEach(function (l) { if (!set || set[l.n]) m[l.n] = fmt(l.I) + " mA"; }); return m; }
   var BLOCKS = [["top", "R<sub>top</sub>"], [null, "R<sub>8</sub>", 30], ["x", "R<sub>x</sub>"], [null, "R<sub>12</sub>", 16], ["y", "R<sub>y</sub>"], ["z", "R<sub>z</sub>"], [null, "R<sub>21</sub>", 20]];
-  var REDUCE = [VID.n23, VID.A, VID.n456, VID.B, VID.top, VID.x, VID.y, VID.z, VID.all];
-  var V = VID, CURR = [
+  var REDUCE = [BIG.n23, BIG.A, BIG.n456, BIG.B, BIG.top, BIG.x, BIG.y, BIG.z, BIG.all];
+  var V = BIG, CURR = [
     { t: "Total current: I<sub>T</sub> = V ÷ R<sub>eq</sub> = 360 ÷ 120 = <b>3 mA</b><small>V ÷ kΩ gives mA. This 3 mA flows through every block in the main line.</small>", show: [8, 12, 21] },
     { t: "Voltage on each block: V = I × R<br>top 3×20 = 60 V · R<sub>8</sub> 3×30 = 90 V · x 3×20 = 60 V · R<sub>12</sub> 3×16 = 48 V · y 3×6 = 18 V · z 3×8 = 24 V · R<sub>21</sub> 3×20 = 60 V<small>Check: 60+90+60+48+18+24+60 = 360 V. All the battery voltage is used up.</small>", show: [] },
     { t: "Top section has 60 V on both branches.<br>I<sub>A</sub> = 60 ÷ 60 = <b>1 mA</b> (through R<sub>1</sub>) &nbsp; I<sub>B</sub> = 60 ÷ 30 = <b>2 mA</b> (through R<sub>7</sub>)<small>1 + 2 = 3 mA. The current that goes in comes back out.</small>", show: [1, 7] },
@@ -311,7 +311,7 @@
         '<div class="math">(' + v.map(function (a) { return "1/" + a; }).join(" + ") + ")<sup>−1</sup> = <b>" + fmt(r) + " kΩ</b>" +
         (v.length === 2 ? "<small>Product over sum: " + v[0] + " × " + v[1] + " ÷ " + (v[0] + v[1]) + " = " + fmt(r) + "</small>" : "") +
         (same ? "<small>All the same: " + v[0] + " ÷ " + v.length + " = " + fmt(r) + "</small>" : "") + "</div>" +
-        '<p class="hint">Video trick: with 60, 30, 20 the fractions are 1/60 + 2/60 + 3/60 = 6/60, so the answer is 60 ÷ 6 = 10 kΩ.</p>';
+        '<p class="hint">Quick trick: with 60, 30, 20 the fractions are 1/60 + 2/60 + 3/60 = 6/60, so the answer is 60 ÷ 6 = 10 kΩ.</p>';
       $("pa").onchange = function () { L2.a = +this.value; showStep(); }; $("pb").onchange = function () { L2.b = +this.value; showStep(); }; $("pc").onchange = function () { L2.c = +this.value; showStep(); };
     },
     function (box) {
@@ -328,7 +328,7 @@
       leaves(x).forEach(function (l) { hl[l.n] = 1; });
       REDUCE.slice(0, red).forEach(function (g) { leaves(g).forEach(function (l) { if (!hl[l.n]) dn[l.n] = 1; }); });
       var known = {}; REDUCE.slice(0, red + 1).forEach(function (g) { known[g === V.top ? "top" : g === V.x ? "x" : g === V.y ? "y" : g === V.z ? "z" : ""] = 1; });
-      box.innerHTML = "<h2>4 · Shrink the video's circuit</h2><p>Same circuit as the video, drawn in one straight line. Work from the <b>inside out</b>: replace each small group with ONE resistor.</p>" +
+      box.innerHTML = "<h2>4 · Shrink a big circuit</h2><p>21 resistors and a 360 V battery. Work from the <b>inside out</b>: replace each small group with ONE resistor.</p>" +
         '<div class="circ">' + svg(V.all, 360, { hl: hl, dn: dn, box: x }) + "</div>" +
         '<div class="stepper"><button id="rb" class="btn" style="background:#fff;color:var(--ink);border:2px solid var(--line)">◀</button><b>Shrink ' + (red + 1) + " of " + REDUCE.length + '</b><button id="rf" class="btn amber">▶</button></div>' +
         '<div class="math">' + formula(x) + "</div>" +
@@ -411,7 +411,7 @@
   var KEY = "resistorLab.v1", NICK = "", FRESH = function () { return { level: 1, streak: 0, best: 0, points: 0, rounds: 0, mastered: false }; }, Pg = FRESH(), Q = null;
   var NEED = 3, MASTER = 3, TOP = 4;
   var LV = { 1: ["Level 1 · One group", "Series or parallel: find the total resistance between A and B."], 2: ["Level 2 · Mixed groups", "Shrink the small group first, then the rest. Find the resistance between A and B."],
-    3: ["Level 3 · Add a battery", "Find R<sub>eq</sub>, then the current, then the voltage on one resistor (V = I × R)."], 4: ["Level 4 · Like the video", "Bigger circuits. Find R<sub>eq</sub>, the current, and the current in one branch."] };
+    3: ["Level 3 · Add a battery", "Find R<sub>eq</sub>, then the current, then the voltage on one resistor (V = I × R)."], 4: ["Level 4 · Big circuits", "Bigger circuits. Find R<sub>eq</sub>, the current, and the current in one branch."] };
   function load(n) { NICK = n; Pg = FRESH(); try { var s = JSON.parse(localStorage.getItem(KEY + ":" + n.toLowerCase()) || "null"); if (s) Pg = s; } catch (e) {} }
   function save() { if (!NICK) return; try { localStorage.setItem(KEY + ":" + NICK.toLowerCase(), JSON.stringify(Pg)); } catch (e) {} }
   function stats() {
@@ -462,7 +462,7 @@
   $("tabLearn").onclick = function () { tab("learn"); };
   $("tabPractice").onclick = function () { tab("practice"); };
   showStep(); stats();
-  window.__RL = { req: req, gen: gen, question: question, allIntP: allIntP, leaves: leaves, VID: VID, P: function () { return Pg; }, Q: function () { return Q; } };
+  window.__RL = { req: req, gen: gen, question: question, allIntP: allIntP, leaves: leaves, BIG: BIG, P: function () { return Pg; }, Q: function () { return Q; } };
 })();
 </script>
 </body>
